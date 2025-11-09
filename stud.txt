@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract StudentDB {
+    struct Student {
+        string name;
+        uint256 rollno;
+        string className; // renamed from 'class'
+    }
+
+    Student[] private students;
+
+    // Add this event (required for the emit statements)
+    event LogFallbackCalled(address sender, uint value, string message);
+
+    function addStudent(string memory name, uint256 rollno, string memory className) public {
+        students.push(Student(name, rollno, className));
+    }
+
+    function getStudentById(uint256 id) public view returns (string memory, uint256, string memory) {
+        require(id < students.length, "Student not present");
+        Student memory s = students[id];
+        return (s.name, s.rollno, s.className);
+    }
+
+    function getTotalStudents() public view returns (uint256) {
+        return students.length;
+    }
+
+    // ✅ Just these two lines (plus the event above)
+    fallback() external payable {
+        emit LogFallbackCalled(msg.sender, msg.value, "Fallback function called");
+    }
+
+    receive() external payable {
+        emit LogFallbackCalled(msg.sender, msg.value, "Receive function called");
+    }
+}

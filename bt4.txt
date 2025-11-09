@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract StudentDB{
+    struct Student{
+        string name;
+        uint256 rollno;
+        string class;
+    }
+
+    Student[] private students;
+
+    function add_student(string memory name,uint256 rollno,string memory class) public{
+        students.push(Student(name,rollno,class));
+
+    }
+
+    function getStudentById(uint256 id) public view returns (string memory,uint256,string memory class){
+        require(id < students.length,"student not present");
+        return (students[id].name,students[id].rollno,students[id].class);
+    }
+    
+    function getTotalStudents() public view returns(uint256){
+        return students.length;
+
+    }
+}
+
+
+
+
+
+
+
+
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract StudentDB {
+    struct Student {
+        string name;
+        uint256 rollno;
+        string className;
+    }
+
+    Student[] private students;
+
+    // Event to log when fallback or receive is triggered
+    event LogFallbackCalled(address sender, uint value, string message);
+
+    // Add student
+    function addStudent(string memory name, uint256 rollno, string memory className) public {
+        students.push(Student(name, rollno, className));
+    }
+
+    // Get student by index
+    function getStudentById(uint256 id) public view returns (string memory, uint256, string memory) {
+        require(id < students.length, "Student not present");
+        Student memory s = students[id];
+        return (s.name, s.rollno, s.className);
+    }
+
+    // Get total students
+    function getTotalStudents() public view returns (uint256) {
+        return students.length;
+    }
+
+    // ✅ Fallback function — runs when no function matches
+    fallback() external payable {
+        emit LogFallbackCalled(msg.sender, msg.value, "Fallback function called");
+    }
+
+    // ✅ Receive function — runs when plain Ether is sent
+    receive() external payable {
+        emit LogFallbackCalled(msg.sender, msg.value, "Receive function called");
+    }
+
+    // Optional: Check contract balance
+    function getBalance() public view returns (uint256) {
+        return address(this).balance;
+    }
+}

@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract Bank {
+    // Mapping to store each user's balance
+    mapping(address => uint256) private balances;
+
+    // Track total "virtual" money in the bank
+    uint256 public totalBankBalance;
+
+    // Events for logging transactions
+    event Deposit(address indexed user, uint256 amount);
+    event Withdraw(address indexed user, uint256 amount);
+    event Transfer(address indexed from, address indexed to, uint256 amount);
+
+    // Deposit virtual money (not real Ether)
+    function deposit_money(uint256 amount) public {
+        require(amount > 0, "Amount should be greater than zero");
+        balances[msg.sender] += amount;
+        totalBankBalance += amount;
+        emit Deposit(msg.sender, amount);
+    }
+
+    // Withdraw virtual money
+    function withdraw_money(uint256 amount) public {
+        require(amount <= balances[msg.sender], "Insufficient balance");
+        balances[msg.sender] -= amount;
+        totalBankBalance -= amount;
+        emit Withdraw(msg.sender, amount);
+    }
+
+    // Transfer virtual money to another account
+    function transfer_money(address to, uint256 amount) public {
+        require(to != address(0), "Invalid address");
+        require(amount <= balances[msg.sender], "Insufficient balance");
+
+        balances[msg.sender] -= amount;
+        balances[to] += amount;
+
+        emit Transfer(msg.sender, to, amount);
+    }
+
+    // View your personal balance
+    function showbalance() public view returns (uint256) {
+        return balances[msg.sender];
+    }
+
+    // View the total virtual balance in the bank
+    function getTotalBankBalance() public view returns (uint256) {
+        return totalBankBalance;
+    }
+}
